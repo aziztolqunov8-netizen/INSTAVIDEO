@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная — Instagram{% endblock %}
+
+<form method="POST" action="{% url 'like_post' post.id %}">
+    {% csrf_token %}
+    <button type="submit" style="background:none; border:none; color:white;">
+        ❤️
+    </button>
+</form>
+
+<span>{{ post.like_set.count }}</span>
+
+<form method="POST" action="{% url 'add_comment' post.id %}">
+    {% csrf_token %}
+    <input type="text" name="text" placeholder="Komment yoz..." required>
+    <button type="submit">Yubor</button>
+</form>
+
+{% for comment in post.comment_set.all %}
+    <p><b>{{ comment.user.username }}</b>: {{ comment.text }}</p>
+{% endfor %}
+
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; padding-top: 20px;">
+    
+    {% if user.is_authenticated %}
+        <p style="color: #8e8e8e;">Добро пожаловать, <strong>{{ user.username }}</strong>!</p>
+    {% endif %}
+
+    <h2 style="font-weight: 600; margin-bottom: 20px;">Лента постов</h2>
+
+    {% for post in posts %}
+        <div style="background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-bottom: 40px;">
+            
+            <!-- HEADER (USER) -->
+            <div style="padding: 14px; display: flex; align-items: center; border-bottom: 1px solid #efefef;">
+                <a style="display: flex; align-items: center; gap: 10px; text-decoration: none;" 
+                   href="{% url 'user_profile' post.author.username %}">
+                   
+                    <img width="30" src="{{ post.author.avatar.url }}">
+                    
+                    <!-- 👇 ENG MUHIM QISMI -->
+                    <span style="font-weight: 600;">
+                        @{{ post.author.username }}
+                    </span>
+
+                </a>
+            </div>
+
+            <!-- MEDIA -->
+            <div style="background-color: #fafafa; display: flex; justify-content: center;">
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" style="max-width: 100%;">
+                {% elif post.video %}
+                    <video style="max-width: 100%;" controls>
+                        <source src="{{ post.video.url }}">
+                    </video>
+                {% endif %}
+            </div>
+
+            <!-- BODY -->
+            <div style="padding: 16px;">
+
+                <!-- DESCRIPTION -->
+                <p style="margin: 0;">
+                    <strong>@{{ post.author.username }}</strong> 
+                    {{ post.description|truncatechars:100 }}
+                </p>
+
+                <!-- VIEWS -->
+                <div style="color: #8e8e8e; font-size: 14px; margin-top: 8px;">
+                    Просмотров: {{ post.views }}
+                </div>
+
+                <a href="{% url 'post_detail' post.id %}" 
+                   style="text-decoration: none; color: #0095f6; font-size: 14px; display: block; margin-top: 5px;">
+                    Открыть подробнее...
+                </a>
+
+            </div>
+        </div>
+    {% empty %}
+        <div style="text-align: center; margin-top: 50px; color: #8e8e8e;">
+            <p>Пока постов нет.</p>
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}
